@@ -1,0 +1,199 @@
+{% extends "admin/base.html" %}
+{% load i18n %}
+
+{% block title %}Boshqaruv paneli | HaydovchiHisob{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+<style>
+  .hd { display: grid; gap: 20px; }
+  .hd a { text-decoration: none; color: inherit; }
+  .hd-box {
+    border: 1px solid rgba(128,128,128,.25); background: rgba(128,128,128,.07);
+    border-radius: 18px; padding: 22px;
+  }
+  .hd-box h3 { margin: 0 0 16px; font-size: 16px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+  .hd-box h3 small { font-size: 12px; font-weight: 500; opacity: .6; }
+
+  .hd-hero {
+    border-radius: 22px; padding: 28px 30px; color: #1f1300;
+    background: linear-gradient(135deg, #fde047 0%, #fbbf24 45%, #f59e0b 100%);
+    box-shadow: 0 18px 40px -18px rgba(245,158,11,.55);
+  }
+  .hd-hero-top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
+  .hd-hero h2 { margin: 0 0 4px; font-size: 26px; font-weight: 800; }
+  .hd-hero p { margin: 0; opacity: .75; font-size: 14px; }
+  .hd-hero .date { background: rgba(255,255,255,.35); border-radius: 12px; padding: 8px 14px; font-size: 13px; font-weight: 600; }
+  .hd-money { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 22px; }
+  .hd-pill { background: rgba(255,255,255,.35); border-radius: 16px; padding: 14px 18px; }
+  .hd-pill span { font-size: 12px; opacity: .8; display: flex; align-items: center; gap: 6px; }
+  .hd-pill b { display: block; font-size: 26px; line-height: 1.2; margin-top: 4px; }
+  .hd-pill em { font-style: normal; font-size: 12px; opacity: .75; }
+
+  .hd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .hd-card { display: flex; align-items: center; gap: 14px; border-radius: 16px; padding: 18px; transition: .2s;
+    border: 1px solid rgba(128,128,128,.25); background: rgba(128,128,128,.07); }
+  .hd-card:hover { transform: translateY(-3px); border-color: #fbbf24; background: rgba(251,191,36,.08); }
+  .hd-ico { width: 48px; height: 48px; border-radius: 13px; display: grid; place-items: center;
+    background: rgba(251,191,36,.16); color: #fbbf24; flex-shrink: 0; }
+  .hd-card b { font-size: 26px; display: block; line-height: 1.1; }
+  .hd-card .t { font-size: 13px; opacity: .8; }
+  .hd-card .n { font-size: 12px; opacity: .55; display: block; }
+
+  .hd-cols { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; }
+  .hd-cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 1000px) { .hd-cols, .hd-cols2 { grid-template-columns: 1fr; } }
+
+  .hd-legend { display: flex; gap: 16px; font-size: 12px; opacity: .8; }
+  .hd-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+  .hd-chart { display: flex; align-items: flex-end; gap: 10px; height: 200px; margin-top: 8px; }
+  .hd-day { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; }
+  .hd-bars { display: flex; align-items: flex-end; gap: 4px; width: 100%; height: 100%; justify-content: center; }
+  .hd-bars i { flex: 1; max-width: 22px; border-radius: 7px 7px 3px 3px; display: block; }
+  .hd-in { background: linear-gradient(180deg, #34d399, #059669); }
+  .hd-out { background: linear-gradient(180deg, #fbbf24, #d97706); }
+  .hd-day small { font-size: 11px; opacity: .6; }
+
+  .hd-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(128,128,128,.18); }
+  .hd-row:last-child { border-bottom: 0; }
+  .hd-av { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 800;
+    background: rgba(251,191,36,.18); color: #fbbf24; text-transform: uppercase; flex-shrink: 0; }
+  .hd-row .m { flex: 1; min-width: 0; }
+  .hd-row .m b { display: block; font-size: 14px; }
+  .hd-row .m small { opacity: .6; font-size: 12px; }
+  .hd-amt { font-weight: 700; font-size: 14px; white-space: nowrap; }
+  .hd-plus { color: #10b981; }
+  .hd-minus { color: #f43f5e; }
+
+  .hd-br { margin-bottom: 14px; }
+  .hd-br-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+  .hd-br-top span { opacity: .7; }
+  .hd-track { height: 8px; border-radius: 99px; background: rgba(128,128,128,.2); overflow: hidden; }
+  .hd-track i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+  .hd-empty { opacity: .55; font-size: 14px; padding: 8px 0; }
+  .hd-tag { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+  .hd-tag.red { background: rgba(244,63,94,.15); color: #f43f5e; }
+  .hd-tag.yel { background: rgba(251,191,36,.18); color: #fbbf24; }
+</style>
+
+<div class="hd">
+
+  <div class="hd-hero">
+    <div class="hd-hero-top">
+      <div>
+        <h2>Salom, {{ username }}</h2>
+        <p>HaydovchiHisob boshqaruv paneli</p>
+      </div>
+      <div class="date">{{ today|date:"d.m.Y" }}</div>
+    </div>
+    <div class="hd-money">
+      <div class="hd-pill">
+        <span><span class="material-symbols-outlined" style="font-size:18px">trending_up</span> Bugungi daromad</span>
+        <b>{{ t_income }}</b><em>so'm</em>
+      </div>
+      <div class="hd-pill">
+        <span><span class="material-symbols-outlined" style="font-size:18px">trending_down</span> Bugungi xarajat</span>
+        <b>{{ t_expense }}</b><em>so'm</em>
+      </div>
+      <div class="hd-pill">
+        <span><span class="material-symbols-outlined" style="font-size:18px">payments</span> Bugungi sof foyda</span>
+        <b>{{ t_profit }}</b><em>so'm</em>
+      </div>
+      <div class="hd-pill">
+        <span><span class="material-symbols-outlined" style="font-size:18px">calendar_month</span> Shu oy sof foyda</span>
+        <b>{{ m_profit }}</b><em>daromad {{ m_income }} / xarajat {{ m_expense }}</em>
+      </div>
+    </div>
+  </div>
+
+  <div class="hd-grid">
+    {% for s in stats %}
+      <div class="hd-card">
+        <div class="hd-ico"><span class="material-symbols-outlined">{{ s.icon }}</span></div>
+        <div>
+          <b>{{ s.value }}</b>
+          <span class="t">{{ s.title }}</span>
+          <span class="n">{{ s.note }}</span>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="hd-cols">
+    <div class="hd-box">
+      <h3>Oxirgi 7 kun
+        <span class="hd-legend">
+          <span><i class="hd-in"></i>Daromad</span>
+          <span><i class="hd-out"></i>Xarajat</span>
+        </span>
+      </h3>
+      <div class="hd-chart">
+        {% for d in days %}
+          <div class="hd-day" title="Daromad: {{ d.income_fmt }} / Xarajat: {{ d.expense_fmt }}">
+            <div class="hd-bars">
+              <i class="hd-in" style="height: {{ d.income_h }}%"></i>
+              <i class="hd-out" style="height: {{ d.expense_h }}%"></i>
+            </div>
+            <small>{{ d.label }}</small>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="hd-box">
+      <h3>Shu oy xarajatlari <small>turlar bo'yicha</small></h3>
+      {% for b in breakdown %}
+        <div class="hd-br">
+          <div class="hd-br-top"><b>{{ b.name }}</b><span>{{ b.total }} so'm</span></div>
+          <div class="hd-track"><i style="width: {{ b.width }}%"></i></div>
+        </div>
+      {% empty %}
+        <div class="hd-empty">Bu oy hali xarajat yozilmagan</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="hd-cols2">
+    <div class="hd-box">
+      <h3>Oxirgi yozuvlar <a href="{% url 'admin:core_record_changelist' %}"><small>Hammasi</small></a></h3>
+      {% for r in recent_rows %}
+        <div class="hd-row">
+          <div class="hd-av">{{ r.who|slice:":1" }}</div>
+          <div class="m"><b>{{ r.type }}</b><small>{{ r.who }}{% if r.car %} · {{ r.car }}{% endif %} · {{ r.date|date:"d.m" }}</small></div>
+          <div class="hd-amt {% if r.income %}hd-plus{% else %}hd-minus{% endif %}">{% if r.income %}+{% else %}-{% endif %}{{ r.amount }}</div>
+        </div>
+      {% empty %}
+        <div class="hd-empty">Hali yozuv yo'q</div>
+      {% endfor %}
+    </div>
+
+    <div style="display:grid; gap:20px; align-content:start;">
+      <div class="hd-box">
+        <h3>Yangi haydovchilar <a href="{% url 'admin:core_driver_changelist' %}"><small>Hammasi</small></a></h3>
+        {% for d in recent_drivers %}
+          <div class="hd-row">
+            <div class="hd-av">{{ d.user.username|slice:":1" }}</div>
+            <div class="m"><b>{{ d.user.username }}</b><small>{{ d.phone }} · {{ d.created_at|date:"d.m.Y H:i" }}</small></div>
+          </div>
+        {% empty %}
+          <div class="hd-empty">Hali haydovchi yo'q</div>
+        {% endfor %}
+      </div>
+
+      <div class="hd-box">
+        <h3>Hujjat muddatlari <small>14 kun ichida</small></h3>
+        {% for e in expiring %}
+          <div class="hd-row">
+            <div class="m"><b>{{ e.title }}</b><small>{{ e.who }} · {{ e.date|date:"d.m.Y" }}</small></div>
+            {% if e.days < 0 %}<span class="hd-tag red">Muddati o'tgan</span>
+            {% else %}<span class="hd-tag yel">{{ e.days }} kun</span>{% endif %}
+          </div>
+        {% empty %}
+          <div class="hd-empty">Muddati yaqin hujjat yo'q</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
