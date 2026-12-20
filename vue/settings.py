@@ -28,7 +28,7 @@ ALLOWED_HOSTS = [
     '127.0.0.1',
 ]
 CSRF_TRUSTED_ORIGINS = [
-    'https://haydovchihisob-backend-production.up.railway.app',
+    'https://haydovchihsob-backend.up.railway.app',
 ]
 
 
