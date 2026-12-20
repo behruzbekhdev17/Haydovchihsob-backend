@@ -8,3 +8,4 @@ aiogram>=3.4,<4
 python-dotenv>=1.0
 django-unfold>=0.60
 gunicorn
+whitenoise

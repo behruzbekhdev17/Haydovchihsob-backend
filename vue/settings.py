@@ -16,14 +16,21 @@ def env(name, default=''):
 
 
 # SECURITY WARNING: keep the secret key used in production secret!
-# .env ga yozing: SECRET_KEY=...  (chatda ochiq qolgan eski kalitni ishlatmang)
+# Railway Variables ga yozing: SECRET_KEY=...
 SECRET_KEY = env('SECRET_KEY', 'django-insecure-faqat-lokal-sinov-uchun-almashtiring')
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# Productionda False. Lokalda .env ga DEBUG=True yozing.
+DEBUG = env('DEBUG', 'False').lower() in ('1', 'true', 'yes')
 
-ALLOWED_HOSTS = ['haydovchihsob-backend.up.railway.app', 'localhost', '127.0.0.1']
-CSRF_TRUSTED_ORIGINS = ['https://haydovchihsob-backend.up.railway.app']
+# Barcha Railway domenlariga ruxsat (domen yozilishidagi xatolardan saqlaydi)
+ALLOWED_HOSTS = ['.up.railway.app', 'localhost', '127.0.0.1']
+CSRF_TRUSTED_ORIGINS = [
+    'https://*.up.railway.app',
+    'http://localhost:5173',
+]
+
+# Railway ortidagi proxy HTTPS ni to'g'ri taniy olishi uchun
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 # Application definition
@@ -38,7 +45,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest',
     'rest_framework',
-    'rest_framework.authtoken',  # login tokeni uchun shart (keyin: python manage.py migrate)
+    'rest_framework.authtoken',  # login tokeni uchun shart
     'corsheaders',  # Vue frontend uchun
     'core',
 ]
@@ -46,6 +53,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',  # statik fayllarni productionda berish
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -79,18 +87,18 @@ WSGI_APPLICATION = 'vue.wsgi.application'
 
 
 # Database
-# https://docs.djangoproject.com/en/6.1/ref/settings/#databases
+# Railway'da Volume ulasangiz, SQLITE_PATH=/data/db.sqlite3 deb Variables ga yozing,
+# shunda ma'lumotlar har deployda o'chib ketmaydi.
 
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': env('SQLITE_PATH') or (BASE_DIR / 'db.sqlite3'),
     }
 }
 
 
 # Password validation
-# https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -109,7 +117,6 @@ AUTH_PASSWORD_VALIDATORS = [
 
 
 # Internationalization
-# https://docs.djangoproject.com/en/6.1/topics/i18n/
 
 LANGUAGE_CODE = 'en-us'
 
@@ -122,7 +129,6 @@ USE_TZ = True
 
 
 # Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [
@@ -132,14 +138,14 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 
 TELEGRAM_BOT_TOKEN = env('TELEGRAM_BOT_TOKEN') or env('BOT_TOKEN')
-SITE_URL = 'http://localhost:5173'
+# Frontendning haqiqiy manzili (Railway Variables da SITE_URL orqali o'zgartirish mumkin)
+SITE_URL = env('SITE_URL', 'https://haydovchihisob.up.railway.app')
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': ['rest_framework.authentication.TokenAuthentication'],
 }
 
 # ---- Ovozli xabarni matnga aylantirish (Telegram bot) ----
-# Kalitlar .env faylidan o'qiladi: STT_API_KEY, STT_BASE_URL (yoki VOICELAB_* nomlari bilan)
 STT_PROVIDER = env('STT_PROVIDER', 'aisha')   # aisha | elevenlabs | openai
 STT_API_KEY = env('STT_API_KEY') or env('VOICELAB_API_KEY')
 STT_BASE_URL = env('STT_BASE_URL') or env('VOICELAB_BASE_URL')
@@ -218,7 +224,6 @@ UNFOLD = {
 
 
 # Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
 MAILERS = {
     'default': {
